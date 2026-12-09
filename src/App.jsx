@@ -7,6 +7,7 @@ import {
     addContact,
     deleteContact,
     changeFilter,
+    selectAllContacts,
 } from "./redux/contactsSlice";
 
 import ContactForm from "./components/ContactForm/ContactForm";
@@ -18,21 +19,13 @@ import "./App.css";
 function App() {
     const dispatch = useDispatch();
 
-    const contacts = useSelector(
-        (state) => state.contacts.items
-    );
+    const contacts = useSelector(selectAllContacts);
 
-    const filter = useSelector(
-        (state) => state.filter
-    );
+    const filter = useSelector((state) => state.filter);
 
-    const isLoading = useSelector(
-        (state) => state.contacts.isLoading
-    );
+    const isLoading = useSelector((state) => state.isLoading);
 
-    const error = useSelector(
-        (state) => state.contacts.error
-    );
+    const error = useSelector((state) => state.error);
 
     useEffect(() => {
         dispatch(fetchContacts());

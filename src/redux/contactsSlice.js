@@ -1,12 +1,18 @@
 
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+    createSlice,
+    createAsyncThunk,
+    createEntityAdapter,
+} from "@reduxjs/toolkit";
+
 import {
     fetchContactsAPI,
     addContactAPI,
     deleteContactAPI,
 } from "./contactsAPI";
 
-// GET
+const contactsAdapter = createEntityAdapter();
+
 export const fetchContacts = createAsyncThunk(
     "contacts/fetchAll",
     async (_, thunkAPI) => {
@@ -18,7 +24,6 @@ export const fetchContacts = createAsyncThunk(
     }
 );
 
-// POST
 export const addContact = createAsyncThunk(
     "contacts/addContact",
     async (contact, thunkAPI) => {
@@ -30,26 +35,23 @@ export const addContact = createAsyncThunk(
     }
 );
 
-// DELETE
 export const deleteContact = createAsyncThunk(
     "contacts/deleteContact",
     async (id, thunkAPI) => {
         try {
-            return await deleteContactAPI(id);
+            await deleteContactAPI(id);
+            return id;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
     }
 );
 
-const initialState = {
-    contacts: {
-        items: [],
-        isLoading: false,
-        error: null,
-    },
+const initialState = contactsAdapter.getInitialState({
+    isLoading: false,
+    error: null,
     filter: "",
-};
+});
 
 const contactsSlice = createSlice({
     name: "contacts",
@@ -63,51 +65,52 @@ const contactsSlice = createSlice({
 
     extraReducers: (builder) => {
         builder
-            // FETCH CONTACTS
             .addCase(fetchContacts.pending, (state) => {
-                state.contacts.isLoading = true;
-                state.contacts.error = null;
+                state.isLoading = true;
+                state.error = null;
             })
             .addCase(fetchContacts.fulfilled, (state, action) => {
-                state.contacts.isLoading = false;
-                state.contacts.items = action.payload;
+                state.isLoading = false;
+                contactsAdapter.setAll(state, action.payload);
             })
             .addCase(fetchContacts.rejected, (state, action) => {
-                state.contacts.isLoading = false;
-                state.contacts.error = action.payload;
+                state.isLoading = false;
+                state.error = action.payload;
             })
 
-            // ADD CONTACT
             .addCase(addContact.pending, (state) => {
-                state.contacts.isLoading = true;
-                state.contacts.error = null;
+                state.isLoading = true;
+                state.error = null;
             })
             .addCase(addContact.fulfilled, (state, action) => {
-                state.contacts.isLoading = false;
-                state.contacts.items.push(action.payload);
+                state.isLoading = false;
+                contactsAdapter.addOne(state, action.payload);
             })
             .addCase(addContact.rejected, (state, action) => {
-                state.contacts.isLoading = false;
-                state.contacts.error = action.payload;
+                state.isLoading = false;
+                state.error = action.payload;
             })
 
-            // DELETE CONTACT
             .addCase(deleteContact.pending, (state) => {
-                state.contacts.isLoading = true;
-                state.contacts.error = null;
+                state.isLoading = true;
+                state.error = null;
             })
             .addCase(deleteContact.fulfilled, (state, action) => {
-                state.contacts.isLoading = false;
-                state.contacts.items = state.contacts.items.filter(
-                    (contact) => contact.id !== action.payload
-                );
+                state.isLoading = false;
+                contactsAdapter.removeOne(state, action.payload);
             })
             .addCase(deleteContact.rejected, (state, action) => {
-                state.contacts.isLoading = false;
-                state.contacts.error = action.payload;
+                state.isLoading = false;
+                state.error = action.payload;
             });
     },
 });
+
+export const {
+    selectAll: selectAllContacts,
+    selectById: selectContactById,
+    selectIds: selectContactIds,
+} = contactsAdapter.getSelectors((state) => state);
 
 export const { changeFilter } = contactsSlice.actions;
 
