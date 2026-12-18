@@ -1,6 +1,7 @@
 
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useContactsStore } from "./store/useContactsStore";
 
 import {
     fetchContacts,
@@ -20,12 +21,13 @@ function App() {
     const dispatch = useDispatch();
 
     const contacts = useSelector(selectAllContacts);
-
     const filter = useSelector((state) => state.filter);
-
     const isLoading = useSelector((state) => state.isLoading);
-
     const error = useSelector((state) => state.error);
+
+    const isOpen = useContactsStore((state) => state.isOpen);
+    const openModal = useContactsStore((state) => state.openModal);
+    const closeModal = useContactsStore((state) => state.closeModal);
 
     useEffect(() => {
         dispatch(fetchContacts());
@@ -65,27 +67,47 @@ function App() {
 
     return (
         <div className="app">
-            <h1>Phonebook</h1>
+            <header className="app-header">
+                <h1>Phonebook</h1>
+                <p>Your personal contact manager</p>
+            </header>
 
-            <h2>Add contact</h2>
+            <section className="form-section">
+                <div className="section-heading">
+                    <h2>Add contact</h2>
 
-            <ContactForm onAdd={handleAdd} />
+                    <button
+                        className="toggle-button"
+                        onClick={isOpen ? closeModal : openModal}
+                    >
+                        {isOpen ? "Hide" : "Show"}
+                    </button>
+                </div>
 
-            <h2>Contacts</h2>
+                {isOpen && <ContactForm onAdd={handleAdd} />}
+            </section>
 
-            <SearchBox
-                filter={filter}
-                onChange={handleFilterChange}
-            />
+            <section className="contacts-section">
+                <h2>Contacts</h2>
 
-            {isLoading && <p>Loading...</p>}
+                <SearchBox
+                    filter={filter}
+                    onChange={handleFilterChange}
+                />
 
-            {error && <p className="error-message">{error}</p>}
+                {isLoading && (
+                    <p className="status-message">Loading...</p>
+                )}
 
-            <ContactList
-                contacts={filteredContacts}
-                onDelete={handleDelete}
-            />
+                {error && (
+                    <p className="error-message">{error}</p>
+                )}
+
+                <ContactList
+                    contacts={filteredContacts}
+                    onDelete={handleDelete}
+                />
+            </section>
         </div>
     );
 }
